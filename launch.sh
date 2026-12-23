@@ -10,11 +10,7 @@ fi
 
 tmp=$(mktemp -d)
 stage=
-cleanup() {
-  rm -rf -- "$tmp"
-  if [[ -n "$stage" ]]; then rm -rf -- "$stage"; fi
-}
-trap cleanup EXIT
+trap 'rm -rf -- "$tmp" ${stage:+"$stage"}' EXIT
 export XDG_CONFIG_HOME="$tmp"
 work="$tmp/$NVIM_APPNAME"
 cp -R -- "$config" "$work"
