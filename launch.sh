@@ -1,11 +1,20 @@
 # Sourced as the body of a Nix writeShellApplication (Bash with strict mode).
+case "${1:-}" in
+  --version|-v|--help|-h|--clean) exec "$editor" "$@" ;;
+esac
+
 if [[ ! -f "$config/init.lua" && ! -f "$config/init.vim" ]]; then
   echo "nvimConfig must contain init.lua or init.vim at its root." >&2
   exit 1
 fi
 
 tmp=$(mktemp -d)
-trap 'rm -rf -- "$tmp"' EXIT
+stage=
+cleanup() {
+  rm -rf -- "$tmp"
+  if [[ -n "$stage" ]]; then rm -rf -- "$stage"; fi
+}
+trap cleanup EXIT
 export XDG_CONFIG_HOME="$tmp"
 work="$tmp/$NVIM_APPNAME"
 cp -R -- "$config" "$work"
@@ -31,9 +40,11 @@ bootstrap() {
     exit 1
   fi
   mkdir -p -- "$plugins"
-  git clone --quiet --filter=blob:none --no-checkout "https://github.com/$repo.git" "$tmp/$name"
-  git -C "$tmp/$name" checkout --quiet --detach "$rev"
-  mv -T -- "$tmp/$name" "$plugins/$name" || [[ -d "$plugins/$name/.git" ]]
+  # Stage on the same filesystem so another launch never sees half a checkout.
+  if [[ -z "$stage" ]]; then stage=$(mktemp -d "$plugins/../.bootstrap.XXXXXXXX"); fi
+  git clone --quiet --filter=blob:none --no-checkout "https://github.com/$repo.git" "$stage/$name"
+  git -C "$stage/$name" checkout --quiet --detach "$rev"
+  mv -T -- "$stage/$name" "$plugins/$name" || [[ -d "$plugins/$name/.git" ]]
 }
 
 if [[ -f "$lock" ]] && jq -e 'has("LazyVim")' "$lock" >/dev/null; then
