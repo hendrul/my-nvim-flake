@@ -1,10 +1,16 @@
-# neovim-variable-config
+# my-nvim-flake
 
 Ejecuta tu configuración de LazyVim con un perfil de Neovim por cada `lazy-lock.json` distinto. El flake apunta a [hendrul/lazyvim-config](https://github.com/hendrul/lazyvim-config/tree/hendrul-main-lockfiles) y fija la revisión en `flake.lock`. No necesitas instalar Neovim globalmente ni modificar `~/.config/nvim`.
 
 ## Uso
 
-Desde la raíz del proyecto, con Nix, `nix-command` y `flakes` habilitados, ejecuta
+Con Nix, `nix-command` y `flakes` habilitados, puedes abrir Neovim directamente desde GitHub.
+
+```sh
+nix run github:hendrul/my-nvim-flake
+```
+
+Si ya clonaste el repositorio, ejecuta estos comandos desde su raíz.
 
 ```sh
 nix run .
